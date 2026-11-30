@@ -1,7 +1,7 @@
 {
   "ytdlp": {
-    "tag": "2026.10.26",
-    "sha256": "fd51b212cf8380c7a52ee08c0d6be7f3c59b2f2c832eaf7b45acfae6eab57419"
+    "tag": "2026.11.23",
+    "sha256": "824860984b96ca01de09f98f7bfd74ed7bbdce72a3340b51af8b9dc5ee037a5f"
   },
   "quickjs": {
     "tag": "v0.18.0",

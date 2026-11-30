@@ -4,7 +4,7 @@ import { downloaderSearch } from './search';
 
 export default defineModule({
   id: ID,
-  version: '1.0.0',
+  version: '1.0.1',
   api: 9,
   uses: ['ffmpeg'],
   icon: ICON,
