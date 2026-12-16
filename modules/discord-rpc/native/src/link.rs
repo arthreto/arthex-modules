@@ -14,6 +14,7 @@ use arthex_module::Events;
 use serde::Serialize;
 
 use crate::{
+    apps,
     ipc::{self, Connection, Error},
     presence,
     store::Template,
@@ -21,6 +22,8 @@ use crate::{
 
 /// How often it looks for Discord, or checks it is still there, while a template is active.
 const CHECK_EVERY: Duration = Duration::from_secs(15);
+/// How often it checks the program the active template is linked to.
+const APP_CHECK_EVERY: Duration = Duration::from_secs(5);
 /// Discord takes 5 updates per 20 seconds.
 const MIN_GAP: Duration = Duration::from_secs(4);
 
@@ -30,7 +33,13 @@ pub enum Status {
     Idle,
     Connected,
     Offline,
-    Refused { message: String },
+    Refused {
+        message: String,
+    },
+    /// The program the template is linked to is not running.
+    Waiting {
+        app: String,
+    },
 }
 
 pub struct Wanted {
@@ -56,6 +65,7 @@ impl Link {
             dirty: false,
             blocked: false,
             last_sent: None,
+            running: None,
         };
         thread::spawn(move || worker.run(&receiver));
         Self { sender, status }
@@ -88,6 +98,8 @@ struct Worker {
     /// Discord refused to connect: trying again would change nothing until the template does.
     blocked: bool,
     last_sent: Option<Instant>,
+    /// The linked program found running, and since when, in milliseconds.
+    running: Option<(String, i64)>,
 }
 
 impl Worker {
@@ -112,13 +124,15 @@ impl Worker {
 
     /// `None` when nothing can happen until the wanted template changes.
     fn wait(&self) -> Option<Duration> {
-        if self.wanted.is_none() || self.blocked {
+        let wanted = self.wanted.as_ref()?;
+        if self.blocked {
             return None;
         }
         if self.dirty && self.connection.is_some() {
             return Some(self.gap_left());
         }
-        Some(CHECK_EVERY)
+        let linked = apps::program_name(&wanted.template.app).is_some();
+        Some(if linked { APP_CHECK_EVERY } else { CHECK_EVERY })
     }
 
     fn gap_left(&self) -> Duration {
@@ -144,8 +158,36 @@ impl Worker {
         if self.blocked {
             return;
         }
+        let program = apps::program_name(&wanted.template.app);
+        if let Some(program) = program
+            .as_deref()
+            .filter(|program| !apps::is_running(program))
+        {
+            self.running = None;
+            self.hide();
+            self.report(Status::Waiting {
+                app: program.to_string(),
+            });
+            return;
+        }
+        // The time shown counts from the start of the linked program.
+        let since = match program {
+            Some(program) => {
+                if self
+                    .running
+                    .as_ref()
+                    .is_none_or(|(name, _)| *name != program)
+                {
+                    self.running = Some((program, crate::now()));
+                }
+                self.running
+                    .as_ref()
+                    .map_or(wanted.since, |(_, since)| *since)
+            }
+            None => wanted.since,
+        };
         let app_id = wanted.template.app_id.clone();
-        let activity = presence::activity(&wanted.template, wanted.since);
+        let activity = presence::activity(&wanted.template, since);
         if !is_app_id(&app_id) {
             self.connection = None;
             self.blocked = true;
@@ -226,11 +268,18 @@ impl Worker {
         self.report(Status::Offline);
     }
 
-    fn stop(&mut self) {
+    /// Clears the presence, to show it again as soon as it can.
+    fn hide(&mut self) {
         if let Some(mut connection) = self.connection.take() {
             // Closing the connection clears the presence anyway.
             let _ = connection.set_activity(None);
         }
+        self.dirty = true;
+    }
+
+    fn stop(&mut self) {
+        self.hide();
+        self.running = None;
         self.dirty = false;
         self.blocked = false;
         self.report(Status::Idle);
@@ -263,6 +312,13 @@ mod tests {
             })
             .unwrap(),
             json!({ "state": "refused", "message": "No" })
+        );
+        assert_eq!(
+            serde_json::to_value(Status::Waiting {
+                app: "obs64.exe".into()
+            })
+            .unwrap(),
+            json!({ "state": "waiting", "app": "obs64.exe" })
         );
     }
 }

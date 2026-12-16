@@ -41,6 +41,7 @@
 
   const link = $derived.by(() => {
     const current = presence.link;
+    if (current.state === 'waiting') return t('links.waiting', { app: current.app });
     if (current.state !== 'refused') return t(`links.${current.state}`);
     if (template && presence.active === template.id && !template.appId) return t('links.noApp');
     return current.message ? t('links.refusedBecause', { message: current.message }) : t('links.refused');

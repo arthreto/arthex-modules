@@ -3,7 +3,7 @@ import { ICON, ID, TINT } from './identity';
 
 export default defineModule({
   id: ID,
-  version: '1.0.0',
+  version: '1.1.0',
   icon: ICON,
   tint: TINT,
   order: 64,

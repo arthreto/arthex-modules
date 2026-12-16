@@ -50,6 +50,8 @@ pub struct Template {
     pub id: String,
     pub name: String,
     pub app_id: String,
+    /// The program, by its file name, that the presence waits for.
+    pub app: String,
     pub title: String,
     pub kind: Kind,
     pub show: Show,

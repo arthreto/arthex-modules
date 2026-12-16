@@ -21,10 +21,14 @@
   "removed": "{name} supprimé",
   "loadFailed": "Impossible de lire les templates",
   "saveFailed": "Impossible d’enregistrer les templates",
+  "pickFailed": "Impossible d’ouvrir le sélecteur de fichier",
   "application": "Application",
   "appId": "ID de l’application",
   "shownName": "Nom affiché",
   "appNameHint": "Nom de l’application",
+  "linkedApp": "App liée",
+  "noLinkedApp": "Aucune",
+  "browse": "Parcourir…",
   "type": "Type",
   "kinds": {
     "playing": "Joue",
@@ -89,6 +93,7 @@
     "offline": "Discord n’est pas ouvert",
     "refused": "Discord a refusé ce template",
     "refusedBecause": "Discord a refusé ce template : {message}",
-    "noApp": "L’ID de l’application n’est pas valide"
+    "noApp": "L’ID de l’application n’est pas valide",
+    "waiting": "En attente de {app}"
   }
 }

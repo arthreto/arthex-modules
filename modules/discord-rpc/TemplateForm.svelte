@@ -7,6 +7,7 @@
     KINDS,
     MAX_BUTTONS,
     MAX_LABEL_LENGTH,
+    MAX_PROGRAM_LENGTH,
     MAX_TEXT_LENGTH,
     MAX_URL_LENGTH,
     SHOWS,
@@ -98,6 +99,18 @@
             value={template.show}
             onchange={(show) => presence.update({ show })}
           />
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="linked">
+          <Field
+            label={t('linkedApp')}
+            placeholder={t('noLinkedApp')}
+            maxlength={MAX_PROGRAM_LENGTH}
+            value={template.app}
+            onvalue={(app) => presence.update({ app })}
+          />
+          <Button onclick={() => presence.pickApp()}>{t('browse')}</Button>
         </div>
       </div>
     </section>
@@ -338,6 +351,18 @@
 
   .group > :global(.button) {
     align-self: flex-start;
+  }
+
+  .linked {
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .linked > :global(:first-child) {
+    flex: 1;
+    min-width: 0;
   }
 
   h4 {

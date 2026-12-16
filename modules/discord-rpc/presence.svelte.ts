@@ -3,7 +3,10 @@ import { t } from './i18n';
 import { ID } from './identity';
 import { newTemplate, type Kind, type Template } from './template';
 
-export type Link = { state: 'idle' | 'connected' | 'offline' } | { state: 'refused'; message: string };
+export type Link =
+  | { state: 'idle' | 'connected' | 'offline' }
+  | { state: 'refused'; message: string }
+  | { state: 'waiting'; app: string };
 
 interface ProgramState {
   templates: Template[];
@@ -97,6 +100,16 @@ class Presence {
       toast(turningOn ? t('turnedOn', { name: template.name }) : t('turnedOff'));
     } catch {
       toast(t('saveFailed'));
+    }
+  }
+
+  /** The system's window to pick a file needs the overlay out of the way. */
+  async pickApp(): Promise<void> {
+    try {
+      const app = await native.callHidden<string | null>('pickApp');
+      if (app) this.update({ app });
+    } catch {
+      toast(t('pickFailed'));
     }
   }
 

@@ -1,6 +1,7 @@
 //! The system side of the Discord RPC module. It keeps the templates and holds the connection to
 //! Discord, since a presence lasts only as long as the program that set it stays connected.
 
+mod apps;
 mod ipc;
 mod link;
 mod presence;
@@ -59,7 +60,7 @@ impl Core {
     }
 }
 
-fn now() -> i64 {
+pub(crate) fn now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| {
@@ -134,6 +135,24 @@ fn request_preview(context: &Context, params: Value) -> Result<Value, String> {
     Ok(Value::Null)
 }
 
+/// The program to link a template to, by its file name.
+#[cfg(windows)]
+fn pick_app() -> Value {
+    let picked = rfd::FileDialog::new()
+        .add_filter("", &["exe"])
+        .pick_file()
+        .and_then(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        });
+    json!(picked)
+}
+
+#[cfg(not(windows))]
+fn pick_app() -> Value {
+    Value::Null
+}
+
 fn main() -> std::io::Result<()> {
     let core: Rc<RefCell<Option<Core>>> = Rc::default();
     let on_call = |handler: fn(&mut Core, Value) -> Result<Value, String>| {
@@ -151,5 +170,6 @@ fn main() -> std::io::Result<()> {
         .on("save", on_call(save))
         .on("activate", on_call(activate))
         .on("preview", request_preview)
+        .on("pickApp", |_, _| Ok(pick_app()))
         .run()
 }

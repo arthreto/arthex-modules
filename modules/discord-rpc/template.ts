@@ -5,6 +5,7 @@ export const MAX_BUTTONS = 2;
 export const MAX_TEXT_LENGTH = 128;
 export const MAX_LABEL_LENGTH = 32;
 export const MAX_URL_LENGTH = 512;
+export const MAX_PROGRAM_LENGTH = 260;
 
 export type Kind = (typeof KINDS)[number];
 export type Show = (typeof SHOWS)[number];
@@ -19,6 +20,8 @@ export interface Template {
   id: string;
   name: string;
   appId: string;
+  /** The program, by its file name, that the presence waits for. */
+  app: string;
   /** The name shown instead of the application's. */
   title: string;
   kind: Kind;
@@ -52,6 +55,7 @@ export function newTemplate(id: string, name: string, kind: Kind): Template {
     id,
     name,
     appId: '',
+    app: '',
     title: '',
     kind,
     show: 'name',
