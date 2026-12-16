@@ -6,6 +6,7 @@
   import { t } from './i18n';
   import { parse, toggleTask, type Block, type Span, type Tone } from './markdown';
   import { mediaUrl } from './media';
+  import { keepPlace } from './place';
 
   let { text }: { text: string } = $props();
 
@@ -158,7 +159,7 @@
   {/each}
 {/snippet}
 
-<div class="view scroll">
+<div class="view scroll" use:keepPlace={`view:${binder.current?.id}`}>
   {#if blocks.length > 0}
     {@render list(blocks)}
   {:else}

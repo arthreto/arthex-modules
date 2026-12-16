@@ -7,6 +7,7 @@
   import { caretPosition } from './caret';
   import { t } from './i18n';
   import { continueList, insertBlock, slashQuery, togglePrefix, wrap, type Edit } from './markdown';
+  import { keepPlace } from './place';
 
   let { text }: { text: string } = $props();
 
@@ -239,6 +240,7 @@
     spellcheck="false"
     value={text}
     autofocus
+    use:keepPlace={`edit:${binder.current?.id}`}
     {oninput}
     {onkeydown}
     {onpaste}

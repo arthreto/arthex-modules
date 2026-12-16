@@ -18,6 +18,7 @@
   import { ICONS } from './blocks';
   import { t } from './i18n';
   import { firstLine, taskCount } from './markdown';
+  import { keepPlace } from './place';
 
   type NewKind = 'document' | 'category';
   type Dialog =
@@ -161,7 +162,7 @@
 </script>
 
 <div class="binder fade-in">
-  <div class="list scroll">
+  <div class="list scroll" use:keepPlace={'list'}>
     <div class="actions">
       <Button onclick={() => askNew(current?.category ?? null)}>
         <Icon name="plus" size={14} stroke={2.2} />{t('create.title')}
